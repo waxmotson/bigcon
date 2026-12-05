@@ -99,6 +99,18 @@ single frame of one scene.
 `?perf` shows frame time, draw calls and the current quality tier; `?q=0..5` pins a tier
 (0 = sharpest; otherwise the page starts at ≤1.5× pixel ratio and steps down on slow frames).
 
+### Top Trumps
+
+`toptrumps.html` (entry `static/toptrumps/toptrumps.js`, bundled by the build like the exhibits page) is a
+Top Trumps card game for 2–8 players (bots fill seats) with one card per exhibit from every edition: the
+classic board, the Geography DLC and the Global Edition. The stats are read from the game's data modules:
+INCOME and SEIZE PRICE from the board, YIELD (income ÷ price), PAYDAY (every `$` figure in the ability,
+added up) and FINE PRINT (words in the ability). Multiplayer uses the main game's connection system:
+net.js's Cloudflare relay transport with the same host secret, or the PeerJS / WebRTC fallback, with the
+same buzzword room codes, kept apart from Big Con rooms as `TT-<buzzword>` on the relay. The host decides
+every hand and sends each seat only its own view, so nobody sees another player's top card before the flip.
+`tests/toptrumps.test.mjs` plays whole games between a host and a guest over a fake relay.
+
 ### Tests
 
 ```sh

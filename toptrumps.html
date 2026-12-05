@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THE BIG CON — TOP TRUMPS</title>
+<link rel="icon" href="favicon.ico">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<link rel="stylesheet" href="./static/css/fonts.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Bricolage Grotesque',system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#f2f2f2;background:#1d201f;min-height:100vh}
+a{color:aqua}
+button{font-family:inherit}
+.serif,.brand h1,.ttname,.banner .bt,.codebig,.wname{font-family:'Calvinium Serif',system-ui,sans-serif}
+#toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-70px);background:#168388;color:#fff;font-weight:800;padding:10px 22px;border:2px solid #000;box-shadow:0 10px 30px rgba(0,0,0,.6);opacity:0;transition:all .3s;z-index:90;pointer-events:none;font-size:14px;letter-spacing:1px;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ── setup ── */
+#setup{display:flex;justify-content:center;padding:24px 16px}
+.card0{background:#111413;max-width:640px;width:100%;border:2px solid #168388;padding:24px 26px;box-shadow:0 24px 80px rgba(0,0,0,.75)}
+.brand h1{margin:0;font-size:38px;font-weight:900;letter-spacing:3px;background:#168388;color:#fff;display:inline-block;padding:8px 16px;line-height:1.05}
+.brand .tag{font-size:15px;font-style:italic;color:burlywood;margin:12px 0 4px}
+.brand .intro{font-size:13px;line-height:1.55;color:#d8d8d8}
+.chooserow{display:flex;gap:10px;margin:18px 0}
+.modebtn{flex:1;font-size:16px;font-weight:900;letter-spacing:1px;padding:15px 10px;border:2px solid #168388;background:#000;cursor:pointer;color:#fff}
+.modebtn:hover,.modebtn.on{background:#168388}
+.form{display:none;flex-direction:column;gap:10px;margin:12px 0}
+.form.show{display:flex}
+.form input,.sel{font-family:inherit;font-size:15px;padding:9px 12px;border:2px solid #168388;background:#000;color:#fff;min-width:0;width:100%}
+.form input.code{text-transform:uppercase;letter-spacing:2px;font-weight:800;text-align:center}
+.gobtn{font-size:16px;font-weight:900;letter-spacing:1px;padding:12px;border:2px solid #000;background:#168388;color:#fff;cursor:pointer}
+.gobtn:hover{background:#0e5c60}
+.gobtn:disabled{opacity:.4;cursor:not-allowed}
+.small{font-size:11.5px;color:#9ad;line-height:1.45}
+#netStatus{font-size:12.5px;color:aqua;min-height:18px;margin-top:8px;font-style:italic}
+#netStatus.err{color:#ff6b5e;font-weight:700}
+#transportSettings{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.links{margin-top:14px;text-align:center;font-size:13px}
+.links a{margin:0 6px}
+
+/* ── room ── */
+#room{display:none;min-height:100vh}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#000;border-bottom:2px solid #168388;padding:8px 16px;position:sticky;top:0;z-index:30}
+.topbar .t1{font-family:'Calvinium Serif',serif;font-size:19px;font-weight:900;letter-spacing:2px;background:#168388;color:#fff;padding:3px 10px}
+.topbar .rc{font-size:11px;letter-spacing:2px;color:#9ad}
+.topbar .rc b{color:aqua;font-size:13px}
+.topbar .grow{flex:1}
+.topbar .stat{font-size:12px;letter-spacing:1px;color:#cde}
+.topbar .stat b{color:#f5c542}
+.topbar .stat.timer b{color:#ff6b5e}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0;min-height:calc(100vh - 48px)}
+#main{padding:16px;min-width:0}
+#aside{border-left:1px solid #2b3b3b;background:#141918;display:flex;flex-direction:column;min-height:0}
+@media (max-width:860px){.layout{grid-template-columns:1fr}#aside{border-left:0;border-top:1px solid #2b3b3b}}
+.panel{padding:10px 12px;border-bottom:1px solid #2b3b3b}
+.panel .ph{font-size:10px;letter-spacing:3px;color:#9ad;margin-bottom:6px;font-weight:800}
+#tape{font-size:12px;line-height:1.45;color:#cfd8d8;max-height:240px;overflow:auto}
+#tape div{padding:2px 0;border-bottom:1px dashed #223}
+#chatList{font-size:12.5px;line-height:1.45;height:200px;overflow:auto;background:#04100f;border:1px solid #168388;padding:6px 8px}
+.chatrow{display:flex;gap:6px;margin-top:6px}
+.chatrow input{flex:1;min-width:0;font:inherit;font-size:13px;padding:7px 9px;border:1px solid #168388;background:#000;color:#fff}
+.chatrow button{font-weight:800;border:1px solid #168388;background:#168388;color:#fff;padding:0 12px;cursor:pointer}
+
+/* lobby */
+.codeline{background:#000;color:aqua;padding:12px;text-align:center;border:1px solid #168388}
+.codeline .cl{font-size:10px;letter-spacing:3px;color:#9ad}
+.codebig{font-size:28px;font-weight:900;letter-spacing:4px;line-height:1.15;word-break:break-word}
+.copybtn{margin-top:6px;font-size:11px;background:none;border:1px solid #168388;color:#9ad;padding:4px 12px;cursor:pointer}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0}
+.setbox{padding:10px 12px;border:1px solid #168388;background:#04100f}
+.setbox .cl{font-size:10px;letter-spacing:2px;color:#9ad;margin-bottom:6px;font-weight:800}
+.setbox label{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin:3px 0}
+.setbox input[type=checkbox]{width:18px;height:18px;accent-color:#168388}
+.setbox select{width:100%;font:inherit;font-size:13px;background:#000;color:#fff;border:1px solid #168388;padding:6px}
+.setbox .note{font-size:11px;color:#8a7a5f;margin-top:4px}
+.lrow{display:flex;align-items:center;gap:9px;background:#000;border:1px solid #333;padding:7px 10px;font-size:14px;margin-top:6px}
+.lrow img{width:34px;height:34px;object-fit:cover;border:2px solid;border-radius:50%;background:#111}
+.lrow .ln{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lrow .lh{margin-left:auto;font-size:10.5px;letter-spacing:1px;color:#8a7a5f;white-space:nowrap}
+.xbtn,.addbot{cursor:pointer;background:#000;border:1px solid #168388;color:#9ad;padding:3px 10px;font-size:12px}
+.sublabel{font-size:10px;letter-spacing:3px;color:#9ad;margin:16px 0 6px;font-weight:800}
+.chargrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.charpick{background:#000;border:1px solid #333;color:#ddd;padding:5px;cursor:pointer;font-size:10.5px;text-align:center}
+.charpick img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#111}
+.charpick.on{border-color:#f5c542;box-shadow:0 0 0 2px #f5c542 inset}
+.charpick:disabled{opacity:.35;cursor:not-allowed}
+
+/* the strip of players */
+.strip{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pchip{display:flex;align-items:center;gap:8px;background:#000;border:1px solid #333;border-left:4px solid var(--pc);padding:5px 10px 5px 6px;min-width:0}
+.pchip img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--pc);background:#111}
+.pchip .pn{font-weight:800;font-size:13px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pchip .pc{font-size:11px;color:#9ad;letter-spacing:1px}
+.pchip .pc b{color:#f5c542;font-size:15px}
+.pchip.calling{border-color:#f5c542;box-shadow:0 0 0 1px #f5c542,0 0 18px rgba(245,197,66,.35)}
+.pchip.out{opacity:.4}
+.badge{font-size:9.5px;font-weight:900;letter-spacing:1px;padding:1px 5px;background:#f5c542;color:#000;margin-left:4px}
+.badge.dc{background:#ff6b5e}
+.badge.bot{background:#55c1ff}
+
+.prompt{font-size:14px;letter-spacing:1px;margin:2px 0 14px;color:#cde}
+.prompt b{color:#f5c542}
+.table{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
+.handwrap{position:relative;padding:0 14px 14px 0}
+.handwrap .stack{position:absolute;inset:14px 0 0 14px;z-index:0}
+.handwrap .stack .ttback{width:100%;height:100%}
+.handwrap>.tt{position:relative;z-index:1}
+.handcount{position:absolute;right:-4px;bottom:-4px;z-index:2;background:#f5c542;color:#000;font-weight:900;padding:3px 8px;font-size:13px;border:2px solid #000}
+.sidebox{flex:1 1 220px;max-width:360px;font-size:13px;line-height:1.5;color:#cfd8d8}
+.sidebox .bigq{font-family:'Calvinium Serif',serif;font-size:24px;color:#f5c542;line-height:1.15;margin-bottom:8px}
+.keys{font-size:11px;color:#8a7a5f;margin-top:8px}
+.opps{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.opp{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#9ad}
+.opp .ttback{width:62px;height:99px}
+
+/* reveal */
+.banner{text-align:center;margin:0 0 14px;padding:10px 12px;background:#000;border:2px solid #f5c542}
+.banner .bt{font-size:26px;color:#f5c542;line-height:1.15}
+.banner .bs{font-size:13px;color:#cde;margin-top:4px;letter-spacing:.5px}
+.banner.tie{border-color:#ff6b5e}.banner.tie .bt{color:#ff6b5e}
+.reveal{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.rslot{display:flex;flex-direction:column;align-items:center;gap:6px}
+.rslot .owner{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;max-width:200px}
+.rslot .owner img{width:24px;height:24px;border-radius:50%;object-fit:cover;border:2px solid var(--pc)}
+.rslot .owner span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rslot.lose .tt{filter:grayscale(.7) brightness(.6)}
+.rslot.win .tt{box-shadow:0 0 0 3px #f5c542,0 0 34px rgba(245,197,66,.55)}
+.rslot.tie .tt{box-shadow:0 0 0 3px #ff6b5e}
+@keyframes flipin{from{transform:perspective(900px) rotateY(90deg);opacity:.2}to{transform:none;opacity:1}}
+.flip{animation:flipin .45s ease-out both}
+
+/* game over */
+.over{text-align:center;padding:10px 0}
+.over .wface{width:140px;height:140px;border-radius:50%;object-fit:cover;border:5px solid #f5c542;background:#111}
+.wname{font-size:34px;color:#f5c542;margin:8px 0 2px;line-height:1.1}
+.standings{max-width:520px;margin:16px auto;text-align:left}
+.standings .lrow b{margin-left:auto;color:#f5c542}
+
+/* ── THE CARD ── */
+.tt{--w:240px;--c:#168388;width:var(--w);font-size:calc(var(--w) / 24);background:var(--c);padding:.55em;border-radius:1.1em;box-shadow:0 1.2em 2.6em rgba(0,0,0,.55);color:#111;flex:0 0 auto;user-select:none}
+.tt .in{background:#f7f1e3;border-radius:.65em;overflow:hidden;display:flex;flex-direction:column}
+.tth{display:flex;align-items:center;gap:.5em;padding:.45em .6em;background:#0b0d0c;color:#fff}
+.ttcode{font-weight:900;font-size:1.25em;background:var(--c);color:#fff;padding:.05em .4em;border-radius:.3em;letter-spacing:.05em}
+.ttname{font-size:1.45em;line-height:1.05;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tticon{font-size:1.5em}
+.ttimg{position:relative;aspect-ratio:16/10;background:#222;cursor:zoom-in;overflow:hidden}
+.ttimg img{width:100%;height:100%;object-fit:cover;display:block}
+.ttimg .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--c);color:#fff;font-weight:900;text-align:center;padding:.6em;gap:.3em}
+.ttimg .ph i{font-style:normal;font-size:3.2em}
+.ttimg .edp{position:absolute;left:.5em;bottom:.5em;font-size:.85em;font-weight:900;letter-spacing:.08em;background:rgba(0,0,0,.75);color:#fff;padding:.15em .45em}
+.ttimg .edp.geo{background:#4f7a3a}.ttimg .edp.world{background:#168388}
+.ttsub{font-size:1.05em;font-style:italic;color:#5a4c33;padding:.35em .7em .25em;line-height:1.2;min-height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ttstats{display:flex;flex-direction:column;padding:0 .45em .45em}
+.ttrow{display:grid;grid-template-columns:7.2em 1fr auto;align-items:center;gap:.5em;padding:.32em .45em;border:0;background:transparent;color:#111;font:inherit;font-size:1.12em;text-align:left;border-radius:.3em;cursor:default}
+.ttrow:nth-child(odd){background:rgba(0,0,0,.06)}
+.ttrow .k{font-weight:800;letter-spacing:.04em;font-size:.92em;white-space:nowrap}
+.ttrow .bar{height:.45em;background:rgba(0,0,0,.12);border-radius:.3em;overflow:hidden}
+.ttrow .bar i{display:block;height:100%;background:var(--c)}
+.ttrow .v{font-weight:900;min-width:3.2em;text-align:right}
+.ttrow.pick{cursor:pointer}
+.ttrow.pick:hover,.ttrow.pick:focus-visible{background:#f5c542;outline:none}
+.ttrow.hl{background:#111!important;color:#f5c542}
+.ttrow.hl .bar{background:rgba(255,255,255,.18)}
+.ttrow.hl .bar i{background:#f5c542}
+.ttf{display:flex;justify-content:space-between;align-items:center;padding:.35em .7em;background:#0b0d0c;color:#cde;font-size:.9em;letter-spacing:.12em;font-weight:800}
+.ttf .ty{color:#fff;background:var(--c);padding:.05em .45em}
+.tt.picking .in{box-shadow:0 0 0 .25em #f5c542 inset}
+.ttback{border-radius:9px;background:repeating-linear-gradient(45deg,#0d4a4d 0 8px,#0a3436 8px 16px);border:3px solid #168388;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.ttback img{width:70%;opacity:.9}
+
+/* the full-ability overlay */
+#info{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
+#info.show{display:flex}
+#info .box{max-width:520px;width:100%;background:#111413;border:2px solid var(--c,#168388);max-height:90vh;overflow:auto}
+#info .box img{width:100%;max-height:300px;object-fit:cover;display:block}
+#info .box .bd{padding:14px 16px}
+#info h3{font-family:'Calvinium Serif',serif;margin:0 0 4px;font-size:24px}
+#info p{font-size:13.5px;line-height:1.5;color:#dde}
+#info .meta{font-size:11px;letter-spacing:1px;color:#9ad}
+#info .close{float:right;background:none;border:1px solid #168388;color:#9ad;cursor:pointer;padding:4px 10px}
+.fatal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:95;padding:16px}
+.fatal .box{background:#111413;border:2px solid #ff6b5e;padding:20px 24px;max-width:440px;text-align:center}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<div id="setup">
+ <div class="card0">
+  <div class="brand">
+   <h1>THE BIG CON<br>TOP TRUMPS</h1>
+   <div class="tag">every exhibit from every DLC, dealt into one deck</div>
+   <div class="intro">Everyone holds a pile of exhibit cards. Whoever's turn it is reads one stat off their top card. Everyone flips. The highest number takes every card on the table. A tie puts the cards in the pot and the winner of the next hand takes it too. Run out of cards and you're out. Hold the whole deck to win, or have the most cards when the round limit hits.</div>
+  </div>
+  <div class="chooserow">
+   <button class="modebtn" id="btnHost" type="button">HOST</button>
+   <button class="modebtn" id="btnJoin" type="button">JOIN</button>
+  </div>
+  <div class="form" id="hostForm">
+   <input id="hostName" maxlength="40" placeholder="Your name — e.g. JTPortal">
+   <button class="gobtn" id="btnCreate" type="button">CREATE ROOM</button>
+  </div>
+  <div class="form" id="joinForm">
+   <input id="joinName" maxlength="40" placeholder="Your name">
+   <input id="joinCode" class="code" maxlength="28" list="buzzwords" placeholder="BUZZWORD" autocomplete="off">
+   <datalist id="buzzwords"></datalist>
+   <div class="small">Room codes are jt portal buzzwords. Type the one the host reads out. Top Trumps rooms are separate from Big Con rooms, so the same buzzword can be in use for both.</div>
+   <button class="gobtn" id="btnJoinGo" type="button">JOIN GAME</button>
+  </div>
+  <div id="netStatus"></div>
+  <div id="transportSettings">
+   <label class="small">Connection system
+    <select id="transportMode" class="sel"><option value="cloudflare">Cloudflare relay (default)</option><option value="peerjs">PeerJS / WebRTC fallback</option></select>
+   </label>
+   <div id="relayHelp" class="small">Cloudflare relay is the default. If it is unavailable, switch to PeerJS / WebRTC; everyone in the room must use the same connection system.</div>
+  </div>
+  <div class="links"><a href="index.html">◀ THE BIG CON</a><a href="exhibits.html" target="_blank" rel="noopener">▦ Browse the exhibits</a></div>
+ </div>
+</div>
+
+<div id="room">
+ <div class="topbar">
+  <span class="t1">TOP TRUMPS</span>
+  <span class="rc">ROOM <b id="tbCode">·····</b></span>
+  <span class="grow"></span>
+  <span class="stat" id="tbRound"></span>
+  <span class="stat" id="tbPot"></span>
+  <span class="stat timer" id="tbTimer"></span>
+ </div>
+ <div class="layout">
+  <div id="main"></div>
+  <aside id="aside">
+   <div class="panel" id="tapePanel"><div class="ph">THE TAPE</div><div id="tape"></div></div>
+   <div class="panel"><div class="ph">THE WIRE — CHAT</div><div id="chatList"></div>
+    <div class="chatrow"><input id="chatInput" maxlength="140" placeholder="talk your book…"><button id="chatSend" type="button">SEND</button></div>
+   </div>
+   <div class="panel small">Stats are read straight off each exhibit in the game: <b>INCOME</b> and <b>SEIZE PRICE</b> from the board, <b>YIELD</b> is income ÷ price, <b>PAYDAY</b> adds up every $ figure in its ability, <b>FINE PRINT</b> counts the words in its ability. Highest wins. Click a card's picture to read its ability.</div>
+  </aside>
+ </div>
+</div>
+
+<div id="info"><div class="box" id="infoBox"></div></div>
+
+<script type="module" src="./static/toptrumps/toptrumps.js"></script>
+</body>
+</html>
